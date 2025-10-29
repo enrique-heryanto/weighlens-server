@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  username  String?  @unique
+  password  String?  // hashed password for local strategy
+  name      String?
+  image     String?
+
+  // timestamps
+  emailVerified DateTime?   // null means not verified
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // enums
+  role      Role     @default(USER)
+
+  // relations
+  accounts   Account[]
+  verificationTokens VerificationToken[]
+  refreshTokens RefreshToken[]
+  devices Device[]
+  readingConfigs ReadingConfig[]
+}
+
+// for each provider there should always be only one account.
+model Account {
+  id                  String   @id @default(uuid())
+  userId              String
+  provider            String   // e.g. "google", "github"
+  providerAccountId   String
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model VerificationToken {
+  id          String    @id @default(uuid())
+  userId      String
+  token       String    @unique
+  type        TokenType @default(EMAIL_VERIFICATION)
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid())
+  userId      String
+  token       String    @unique
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+  isRevoked   Boolean   @default(false)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Device {
+  id          String    @id
+  userId      String
+  deviceInfo  String
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readings    Reading[]
+}
+
+model Reading {
+  id          String      @id @default(uuid())
+  deviceId    String
+  type        ReadingType
+  weight      Float       // weight in grams
+  timestamp   DateTime    @default(now())
+  
+  device      Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}
+
+model ReadingConfig {
+  id            String      @id @default(uuid())
+  userId        String
+  readingType   ReadingType
+  density       Float
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, readingType])
+}
+
+model Books {
+  id          String    @id @default(uuid())
+  title       String
+  start_time  DateTime
+  end_time    DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ReadingType {
+  COFFEE
+  SUGAR
+  FLOUR
+  MILK
+  SYRUP
+  OIL
+}

@@ -1,0 +1,6 @@
+{
+  "watch": ["src/workers", "src/config", "src/services"],
+  "ext": "ts,json",
+  "ignore": ["src/**/*.spec.ts"],
+  "exec": "ts-node ./src/workers/emailWorker.ts"
+}
