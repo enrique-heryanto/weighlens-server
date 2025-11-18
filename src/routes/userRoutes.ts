@@ -12,5 +12,6 @@ const userController = new UserController(userService);
 
 // Route to get all readings for a specific user
 UserRouter.get('/:userId/readings', userController.getAllReadings);
+UserRouter.get('/:userId/reading-configs', userController.getReadingConfigurations);
 
 export default UserRouter;

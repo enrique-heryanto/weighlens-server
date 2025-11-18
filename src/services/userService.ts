@@ -1,4 +1,4 @@
-import { PrismaClient, Prisma, ReadingType, ReadingConfig } from '@prisma/client';
+import { PrismaClient, Prisma, ReadingType } from '@prisma/client';
 
 interface UserCreateInput {
   name: string;
