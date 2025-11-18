@@ -9,11 +9,20 @@ class UserController {
 
         try {
             const readings = await this.userService.getAllReadingsForUser(userId);
+            const readingConfigsArray = await this.userService.getUserReadingConfigurations(userId);
+            
+            // Convert readingConfigs array to object for efficient lookups
+            const readingConfigs = readingConfigsArray.reduce((acc, config) => {
+                acc[config.readingType] = config;
+                return acc;
+            }, {} as Record<string, any>);
+
             res.status(200).json({
                 status: 'success',
                 message: 'Readings retrieved successfully',
                 data: {
                     readings,
+                    readingConfigs,
                 },
             });
         } catch (error) {
