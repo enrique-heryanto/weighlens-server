@@ -56,6 +56,23 @@ class UserService {
 
     return user;
   }
+
+  /**
+   * Get all readings for a user from all their devices
+   * @param userId - The ID of the user
+   * @returns An array of readings
+   */
+  public async getAllReadingsForUser(userId: string) {
+    const readings = await this.db.reading.findMany({
+      where: {
+        device: {
+          userId: userId,
+        },
+      },
+    });
+
+    return readings;
+  }
 }
 
 export default UserService;

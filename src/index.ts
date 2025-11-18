@@ -6,6 +6,7 @@ import { Router } from 'express';
 import { env } from './config/env';
 import { NotFoundError } from './utils/errors';
 import AuthRouter from './routes/authRoutes';
+import UserRouter from './routes/userRoutes';
 import { configureSecurity } from './config/security';
 
 const app: Express = express();
@@ -44,6 +45,7 @@ app.use('/test/async', async (req: Request, res: Response) => {
 });
 
 app.use('/auth', AuthRouter);
+app.use('/users', UserRouter);
 
 // Catch all route for undefined endpoints
 app.use((req: Request, res: Response) => {
