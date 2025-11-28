@@ -6,9 +6,12 @@ class UserController {
 
     public getAllReadings = async (req: Request, res: Response, next: NextFunction) => {
         const userId = req.params.userId;
+        const page = parseInt(req.query.page as string) || 1;
+        const limit = parseInt(req.query.limit as string) || 10;
+        const type = req.query.type as string;
 
         try {
-            const readings = await this.userService.getAllReadingsForUser(userId);
+            const result = await this.userService.getAllReadingsForUser(userId, page, limit, type as any);
             const readingConfigsArray = await this.userService.getUserReadingConfigurations(userId);
             
             // Convert readingConfigs array to object for efficient lookups
@@ -21,7 +24,8 @@ class UserController {
                 status: 'success',
                 message: 'Readings retrieved successfully',
                 data: {
-                    readings,
+                    readings: result.readings,
+                    pagination: result.pagination,
                     readingConfigs,
                 },
             });

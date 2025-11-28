@@ -58,23 +58,46 @@ class UserService {
   }
 
   /**
-   * Get all readings for a user from all their devices
+   * Get all readings for a user from all their devices with pagination and filtering
    * @param userId - The ID of the user
-   * @returns An array of readings
+   * @param page - The page number (default: 1)
+   * @param limit - The number of items per page (default: 10)
+   * @param type - The reading type to filter by (optional)
+   * @returns An object containing readings and pagination info
    */
-  public async getAllReadingsForUser(userId: string) {
-    const readings = await this.db.reading.findMany({
-      where: {
-        device: {
-          userId: userId,
-        },
+  public async getAllReadingsForUser(userId: string, page: number = 1, limit: number = 10, type?: ReadingType) {
+    const skip = (page - 1) * limit;
+    
+    const whereClause: Prisma.ReadingWhereInput = {
+      device: {
+        userId: userId,
       },
-      orderBy: {
-        timestamp: 'desc',
-      },
-    });
+      ...(type && { type: type }),
+    };
 
-    return readings;
+    const [readings, total] = await Promise.all([
+      this.db.reading.findMany({
+        where: whereClause,
+        orderBy: {
+          timestamp: 'desc',
+        },
+        skip,
+        take: limit,
+      }),
+      this.db.reading.count({
+        where: whereClause,
+      }),
+    ]);
+
+    return {
+      readings,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   /**
@@ -87,9 +110,9 @@ class UserService {
 
     // Default configurations for each type
     const defaultConfigs: Record<string, { readingType: ReadingType; density: number }> = {
-      MILK: { readingType: 'MILK' as ReadingType, density: 1.03 },
-      SYRUP: { readingType: 'SYRUP' as ReadingType, density: 1.37 },
-      OIL: { readingType: 'OIL' as ReadingType, density: 0.92 },
+      MILK: { readingType: 'MILK' as ReadingType, density: 0.92 },
+      SYRUP: { readingType: 'SYRUP' as ReadingType, density: 1.31 },
+      OIL: { readingType: 'OIL' as ReadingType, density: 0.88 },
     };
 
     // Get existing user configurations
