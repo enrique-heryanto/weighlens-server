@@ -96,6 +96,7 @@ model Reading {
   deviceId    String
   type        ReadingType
   weight      Float       // weight in grams
+  weightDelta Float?      // optional delta weight in grams
   timestamp   DateTime    @default(now())
   
   device      Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
