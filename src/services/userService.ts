@@ -58,6 +58,46 @@ class UserService {
   }
 
   /**
+   * Get readings for export
+   * @param userId - The ID of the user
+   * @param types - Array of reading types to filter by (optional)
+   * @param startDate - Start date for filtering (optional)
+   * @param endDate - End date for filtering (optional)
+   * @returns Array of readings
+   */
+  public async getReadingsForExport(userId: string, types?: ReadingType[], startDate?: Date, endDate?: Date) {
+    const whereClause: Prisma.ReadingWhereInput = {
+      device: {
+        userId: userId,
+      },
+      ...(types && types.length > 0 && { type: { in: types } }),
+      ...(startDate && endDate && {
+        timestamp: {
+          gte: startDate,
+          lte: endDate,
+        },
+      }),
+    };
+
+    const readings = await this.db.reading.findMany({
+      where: whereClause,
+      orderBy: {
+        timestamp: 'desc',
+      },
+      select: {
+        id: true,
+        type: true,
+        weight: true,
+        weightDelta: true,
+        timestamp: true,
+        deviceId: true,
+      }
+    });
+
+    return readings;
+  }
+
+  /**
    * Get all readings for a user from all their devices with pagination and filtering
    * @param userId - The ID of the user
    * @param page - The page number (default: 1)
