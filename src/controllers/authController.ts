@@ -3,6 +3,7 @@ import passport from 'passport';
 import AuthService from '../services/authService';
 import { ValidationError } from '../utils/errors';
 import { UserSerializer } from '../dtos/userResponseDTO';
+import { env } from '../config/env';
 
 class AuthController {
   constructor(private authService: AuthService) {}
@@ -49,6 +50,12 @@ class AuthController {
 
           const token = await this.authService.generateJwtToken(user.id);
           const refreshToken = await this.authService.generateRefreshToken(user.id);
+
+          res.cookie('jwt', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
 
           res.status(200).json({
             status: 'success',

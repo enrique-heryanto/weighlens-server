@@ -5,7 +5,13 @@ class UserController {
     constructor(private userService: UserService) {}
 
     public getAllReadings = async (req: Request, res: Response, next: NextFunction) => {
-        const userId = req.params.userId; // for now extract userId from params (should use token in future)
+        
+        const userId = req.user?.id;
+
+        if (!userId) {
+            return res.status(401).json({ message: "Unauthorized: User ID missing" });
+        }
+
         const page = parseInt(req.query.page as string) || 1;
         const limit = parseInt(req.query.limit as string) || 10;
         const type = req.query.type as string;
@@ -35,7 +41,12 @@ class UserController {
     }
 
     public getReadingConfigurations = async (req: Request, res: Response, next: NextFunction) => {
-        const userId = req.params.userId; // for now extract userId from params (should use token in future)
+        
+        const userId = req.user?.id;
+
+        if (!userId) {
+            return res.status(401).json({ message: "Unauthorized: User ID missing" });
+        }
 
         try {
             const readingConfigsArray = await this.userService.getUserReadingConfigurations(userId);
@@ -57,13 +68,27 @@ class UserController {
     }
 
     public downloadReadings = async (req: Request, res: Response, next: NextFunction) => {
-        const userId = req.params.userId; // for now extract userId from params (should use token in future)
+
+        const userId = req.user?.id;
+
+        if (!userId) {
+            return res.status(401).json({ message: "Unauthorized: User ID missing" });
+        }
+
         const { dataTypes, startDate, endDate, format = 'csv' } = req.body;
 
         try {
             const start = startDate ? new Date(startDate) : undefined;
             const end = endDate ? new Date(endDate) : undefined;
-            
+
+            if (start && isNaN(start.getTime())) {
+                return res.status(400).json({ message: "Invalid startDate format" });
+            }
+
+            if (end && isNaN(end.getTime())) {
+                return res.status(400).json({ message: "Invalid endDate format" });
+            }
+
             // Ensure types is an array
             let types: any[] | undefined;
             if (Array.isArray(dataTypes)) {

@@ -123,6 +123,15 @@ passport.use(
   )
 );
 
+
+const cookieExtractor = (req: any) => {
+  let token = null;
+  if (req && req.cookies) {
+    token = req.cookies['jwt'];
+  }
+  return token;
+};
+
 //
 // JWT STRATEGY
 // Used for authenticating API requests with JWT tokens.
@@ -130,7 +139,10 @@ passport.use(
 passport.use(
   new JwtStrategy(
     {
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        cookieExtractor,
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ]),
       secretOrKey: env.JWT_SECRET,
     },
     async (payload, done) => {

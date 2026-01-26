@@ -7,8 +7,10 @@
     "esModuleInterop": true, // Allows interoperability with CommonJS modules
     "forceConsistentCasingInFileNames": true,
     "strict": true, // Enable all strict type-checking options
-    "skipLibCheck": true // Skip type checking of declaration files
+    "skipLibCheck": true, // Skip type checking of declaration files
+    "typeRoots": ["./src/types"]
   },
+  "files": ["src/types/index.d.ts"],
   "include": ["src/**/*", "src/workers"], // Which files to include
   "exclude": ["node_modules"] // Which files to exclude
 }

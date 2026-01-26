@@ -8,6 +8,7 @@ import { NotFoundError } from './utils/errors';
 import AuthRouter from './routes/authRoutes';
 import UserRouter from './routes/userRoutes';
 import { configureSecurity } from './config/security';
+import cookieParser from 'cookie-parser';
 
 const app: Express = express();
 const PORT = env.PORT;
@@ -15,6 +16,7 @@ const PORT = env.PORT;
 const router: Router = Router();
 
 app.use(express.json());
+app.use(cookieParser());
 
 configureSecurity(app);
 
